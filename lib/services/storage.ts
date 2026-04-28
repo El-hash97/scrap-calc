@@ -10,5 +10,9 @@ export function read<T>(key: string, fallback: T): T {
 
 export function write<T>(key: string, value: T): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(key, JSON.stringify(value));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.error('[storage] write failed:', key, err);
+  }
 }
