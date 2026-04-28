@@ -31,10 +31,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    seedIfNeeded().then(() => {
-      setSession(checkSession());
-      setLoading(false);
-    });
+    seedIfNeeded()
+      .then(() => {
+        setSession(checkSession());
+      })
+      .catch(console.error)
+      .finally(() => {
+        setLoading(false);
+      });
 
     const interval = setInterval(() => setSession(checkSession()), 60_000);
     const onVisible = () => { if (document.visibilityState === 'visible') setSession(checkSession()); };
