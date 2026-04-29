@@ -19,7 +19,7 @@ function InputAktualContent() {
   const [tanggal, setTanggal] = useState(today());
   const [shift, setShift] = useState(detectShift());
   const [team, setTeam] = useState(session?.team ?? 'Red');
-  const [jenisScrap, setJenisScrap] = useState(JENIS_SCRAP[0]);
+  const [jenisScrap, setJenisScrap] = useState<string>(JENIS_SCRAP[0]);
   const [beratInput, setBeratInput] = useState('');
   const [satuan, setSatuan] = useState<'kg' | 'ton'>('kg');
   const [catatan, setCatatan] = useState('');

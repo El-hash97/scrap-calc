@@ -43,7 +43,7 @@ export function BarChart({ labels, datasets, height = 260 }: Props) {
         maintainAspectRatio: false,
         plugins: {
           legend: { labels: { color: '#8b949e', font: { size: 11 } } },
-          tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y.toLocaleString('id-ID')} kg` } },
+          tooltip: { callbacks: { label: ctx => ` ${(ctx.parsed.y ?? 0).toLocaleString('id-ID')} kg` } },
         },
         scales: {
           x: { ticks: { color: '#8b949e', font: { size: 11 } }, grid: { color: '#30363d' } },
