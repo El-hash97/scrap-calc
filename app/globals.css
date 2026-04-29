@@ -25,6 +25,24 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Keyboard focus ring — visible for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Suppress focus ring on mouse clicks only */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @layer components {
   .card {
     @apply bg-surface border border-rim rounded-xl p-5;
@@ -104,10 +122,10 @@ body {
   .alert-success { @apply bg-emerald/10 border-emerald/30 text-emerald; }
   .alert-info    { @apply bg-teal/10 border-teal/30 text-teal; }
 
-  .nav-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-fade transition-all duration-150 hover:bg-elevated hover:text-prose; }
+  .nav-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-fade transition-all duration-200 hover:bg-elevated hover:text-prose cursor-pointer; }
   .nav-link.active { @apply bg-accent/10 text-accent font-medium; }
 
-  .tab-btn { @apply px-4 py-2 text-sm font-medium text-fade border-b-2 border-transparent transition-colors hover:text-prose pb-3; }
+  .tab-btn { @apply px-4 py-2 text-sm font-medium text-fade border-b-2 border-transparent transition-colors duration-200 hover:text-prose pb-3 cursor-pointer; }
   .tab-btn.active { @apply text-accent border-accent; }
 
   .filters-bar { @apply flex flex-wrap gap-3 mb-4 p-4 bg-surface border border-rim rounded-xl; }

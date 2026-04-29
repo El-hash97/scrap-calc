@@ -1,3 +1,4 @@
+import { CheckCircle, Clock, AlertTriangle, XCircle, Loader } from 'lucide-react';
 import { STATUS } from '@/lib/constants';
 import type { SelisihResult } from '@/lib/utils/comparison';
 
@@ -9,11 +10,16 @@ export function StatusBadge({ status }: StatusBadgeProps) {
     status === STATUS.OVERDUE  ? 'badge-overdue' :
     'badge-pending';
 
-  const icon =
-    status === STATUS.COMPLETE ? '✓' :
-    status === STATUS.OVERDUE  ? '⏰' : '⏳';
+  const Icon =
+    status === STATUS.COMPLETE ? CheckCircle :
+    status === STATUS.OVERDUE  ? Clock : Loader;
 
-  return <span className={`badge ${cls}`}>{icon} {status}</span>;
+  return (
+    <span className={`badge ${cls}`}>
+      <Icon size={11} aria-hidden="true" />
+      {status}
+    </span>
+  );
 }
 
 interface SelisihBadgeProps { result: SelisihResult; }
@@ -24,11 +30,14 @@ export function SelisihBadge({ result }: SelisihBadgeProps) {
     result.label === 'warn' ? 'badge-warn' :
     'badge-danger';
 
-  const icon = result.label === 'ok' ? '✅' : result.label === 'warn' ? '⚠️' : '🔴';
+  const Icon =
+    result.label === 'ok'   ? CheckCircle :
+    result.label === 'warn' ? AlertTriangle : XCircle;
 
   return (
     <span className={`badge ${cls}`}>
-      {icon} {result.labelText}
+      <Icon size={11} aria-hidden="true" />
+      {result.labelText}
     </span>
   );
 }

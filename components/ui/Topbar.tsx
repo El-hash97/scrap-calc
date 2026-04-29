@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { Menu, LogOut } from 'lucide-react';
 import { useSession } from '@/components/providers/SessionProvider';
 
 const TITLES: Record<string, string> = {
@@ -28,9 +29,9 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
         <button
           className="btn-ghost btn-sm md:hidden"
           onClick={onMenuClick}
-          aria-label="Menu"
+          aria-label="Buka menu navigasi"
         >
-          ☰
+          <Menu size={18} aria-hidden="true" />
         </button>
         <h1 className="font-semibold text-sm leading-tight">{title}</h1>
       </div>
@@ -39,7 +40,10 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
         <span className="text-xs text-fade hidden sm:block">
           {session?.username} · <span className="capitalize">{session?.role}</span>
         </span>
-        <button className="btn-ghost btn-sm" onClick={handleLogout}>Keluar</button>
+        <button className="btn-ghost btn-sm" onClick={handleLogout} aria-label="Keluar">
+          <LogOut size={15} aria-hidden="true" />
+          <span className="hidden sm:inline">Keluar</span>
+        </button>
       </div>
     </header>
   );

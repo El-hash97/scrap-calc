@@ -3,15 +3,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { LayoutDashboard, ClipboardList, FileText, History, Download } from 'lucide-react';
 import { getEntries } from '@/lib/services/entries';
 import { STATUS } from '@/lib/constants';
 
 const NAV = [
-  { href: '/dashboard',    label: 'Dashboard',            icon: '📊' },
-  { href: '/input/aktual', label: 'Input Aktual',          icon: '📥' },
-  { href: '/input/surat',  label: 'Input Surat Pengantar', icon: '📋' },
-  { href: '/history',      label: 'Riwayat',               icon: '📁' },
-  { href: '/export',       label: 'Export Data',           icon: '⬇️' },
+  { href: '/dashboard',    label: 'Dashboard',            icon: LayoutDashboard },
+  { href: '/input/aktual', label: 'Input Aktual',          icon: ClipboardList },
+  { href: '/input/surat',  label: 'Input Surat Pengantar', icon: FileText },
+  { href: '/history',      label: 'Riwayat',               icon: History },
+  { href: '/export',       label: 'Export Data',           icon: Download },
 ];
 
 interface Props { open: boolean; onClose: () => void; }
@@ -54,7 +55,7 @@ export function Sidebar({ open, onClose }: Props) {
                 onClick={onClose}
                 className={`nav-link ${active ? 'active' : ''}`}
               >
-                <span>{n.icon}</span>
+                <n.icon size={16} aria-hidden="true" />
                 <span className="flex-1">{n.label}</span>
                 {n.href === '/input/surat' && overdueCount > 0 && (
                   <span className="bg-rose text-white text-xs rounded-full px-1.5 py-0.5 font-mono animate-pulse">
