@@ -1,0 +1,46 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useSession } from '@/components/providers/SessionProvider';
+
+const TITLES: Record<string, string> = {
+  '/dashboard':      'Dashboard',
+  '/input/aktual':   'Input Aktual',
+  '/input/surat':    'Input Surat Pengantar',
+  '/history':        'Riwayat',
+  '/export':         'Export Data',
+};
+
+export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
+  const pathname = usePathname();
+  const { session, signOut } = useSession();
+  const router = useRouter();
+  const title = TITLES[pathname] ?? 'Scrap Monitor';
+
+  function handleLogout() {
+    signOut();
+    router.replace('/login');
+  }
+
+  return (
+    <header className="flex items-center justify-between px-4 py-3 border-b border-rim bg-surface shrink-0">
+      <div className="flex items-center gap-3">
+        <button
+          className="btn-ghost btn-sm md:hidden"
+          onClick={onMenuClick}
+          aria-label="Menu"
+        >
+          ☰
+        </button>
+        <h1 className="font-semibold text-sm leading-tight">{title}</h1>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-fade hidden sm:block">
+          {session?.username} · <span className="capitalize">{session?.role}</span>
+        </span>
+        <button className="btn-ghost btn-sm" onClick={handleLogout}>Keluar</button>
+      </div>
+    </header>
+  );
+}
