@@ -77,7 +77,7 @@ function DashboardContent() {
     },
   ];
 
-  const recent = [...daily].sort((a, b) => b.inputAt.localeCompare(a.inputAt)).slice(0, 10);
+  const recent = [...daily].sort((a, b) => b.inputAt.localeCompare(a.inputAt)).slice(0, 5);
 
   // Historis
   const { from, to } = dateRangePreset(preset);
@@ -132,7 +132,8 @@ function DashboardContent() {
       </div>
 
       {tab === 'harian' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
+          {/* KPI row — always 4 across on md+ */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="kpi-card kpi-card-accent">
               <span className="kpi-label">Total Masuk</span>
@@ -148,99 +149,116 @@ function DashboardContent() {
               <span className="kpi-value">{dailyPending}</span>
             </div>
             <div className={`kpi-card ${dailyCritical > 0 ? 'kpi-card-danger' : ''}`}>
-              <span className="kpi-label">Selisih Signifikan</span>
+              <span className="kpi-label">Selisih Kritis</span>
               <span className="kpi-value">{dailyCritical}</span>
             </div>
           </div>
 
-          <div className="card">
-            <p className="section-title mb-4">Aktual vs Pengirim — Hari Ini</p>
-            <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={dailyDatasets} />
-          </div>
-
-          <div className="card p-0">
-            <div className="px-4 py-3 border-b border-rim">
-              <p className="section-title">10 Entri Terakhir</p>
+          {/* Chart + Table side-by-side on desktop */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="card md:col-span-3">
+              <p className="section-title mb-3">Aktual vs Pengirim — Hari Ini</p>
+              <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={dailyDatasets} height={200} />
             </div>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Waktu</th><th>Team</th><th>Jenis</th><th>Aktual</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                  {recent.length === 0 && (
-                    <tr><td colSpan={5} className="table-empty">Belum ada data hari ini</td></tr>
-                  )}
-                  {recent.map(e => (
-                    <tr key={e.id} className={rowClass(e)}>
-                      <td className="font-mono text-xs">{formatDateTime(e.inputAt)}</td>
-                      <td>{e.team}</td>
-                      <td>{e.jenisScrap}</td>
-                      <td className="font-mono">{fmtKg(e.beratKg)}</td>
-                      <td><StatusBadge status={e.status} /></td>
+
+            <div className="card p-0 md:col-span-2 flex flex-col">
+              <div className="px-4 py-3 border-b border-rim shrink-0">
+                <p className="section-title">5 Entri Terakhir</p>
+              </div>
+              <div className="table-wrap flex-1">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Jenis</th>
+                      <th>Aktual</th>
+                      <th>Pengirim</th>
+                      <th>Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {recent.length === 0 && (
+                      <tr><td colSpan={4} className="table-empty">Belum ada data hari ini</td></tr>
+                    )}
+                    {recent.map(e => {
+                      const sr = suratList.find(s => s.id === e.suratPengantarId);
+                      return (
+                        <tr key={e.id} className={rowClass(e)}>
+                          <td>
+                            <div className="text-xs font-medium">{e.jenisScrap}</div>
+                            <div className="text-xs text-fade">{e.team}</div>
+                          </td>
+                          <td className="font-mono text-xs">{fmtKg(e.beratKg)}</td>
+                          <td className="font-mono text-xs">{sr ? fmtKg(sr.beratPengirim) : <span className="text-fade">—</span>}</td>
+                          <td><StatusBadge status={e.status} /></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {tab === 'historis' && (
-        <div className="space-y-5">
-          <div className="filters-bar">
-            <div className="filter-group">
-              <label>Rentang</label>
-              <div className="flex gap-1">
-                {(['7d', '14d', '30d'] as Preset[]).map(p => (
-                  <button
-                    key={p}
-                    className={`btn btn-sm ${preset === p ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => setPreset(p)}
-                  >
-                    {p === '7d' ? '7 Hari' : p === '14d' ? '14 Hari' : '30 Hari'}
-                  </button>
-                ))}
+        <div className="space-y-4">
+          {/* Compact filter bar */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex gap-1">
+              {(['7d', '14d', '30d'] as Preset[]).map(p => (
+                <button
+                  key={p}
+                  className={`btn btn-sm ${preset === p ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setPreset(p)}
+                >
+                  {p === '7d' ? '7 Hari' : p === '14d' ? '14 Hari' : '30 Hari'}
+                </button>
+              ))}
+            </div>
+            <select className="form-select w-32" value={filterTeam} onChange={e => setFilterTeam(e.target.value)}>
+              <option value="">Semua Team</option>
+              <option>Red</option>
+              <option>White</option>
+            </select>
+            <span className="text-xs text-fade ml-auto">{from} s/d {to}</span>
+          </div>
+
+          {/* Chart + trend table side-by-side on desktop */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="card md:col-span-3">
+              <p className="section-title mb-3">Kumulatif per Jenis</p>
+              <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={histDatasets} height={200} />
+            </div>
+
+            <div className="card p-0 md:col-span-2 flex flex-col">
+              <div className="px-4 py-3 border-b border-rim shrink-0">
+                <p className="section-title">Selisih Kumulatif</p>
               </div>
-            </div>
-            <div className="filter-group">
-              <label>Team</label>
-              <select className="form-select w-32" value={filterTeam} onChange={e => setFilterTeam(e.target.value)}>
-                <option value="">Semua</option>
-                <option>Red</option>
-                <option>White</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="card">
-            <p className="section-title mb-4">Kumulatif per Jenis — {from} s/d {to}</p>
-            <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={histDatasets} />
-          </div>
-
-          <div className="card p-0">
-            <div className="px-4 py-3 border-b border-rim">
-              <p className="section-title">Tabel Selisih Kumulatif</p>
-            </div>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Jenis Scrap</th><th>Total Aktual</th><th>Total Pengirim</th><th>Selisih</th></tr>
-                </thead>
-                <tbody>
-                  {trendRows.map(r => (
-                    <tr key={r.jenis} className={r.selisih < 0 ? 'row-critical' : ''}>
-                      <td>{r.jenis}</td>
-                      <td className="font-mono">{fmtKg(r.aktual)}</td>
-                      <td className="font-mono">{fmtKg(r.pengirim)}</td>
-                      <td className={`font-mono font-semibold ${r.selisih < 0 ? 'text-rose' : 'text-emerald'}`}>
-                        {r.selisih >= 0 ? '+' : ''}{fmtKg(r.selisih)}
-                      </td>
+              <div className="table-wrap flex-1">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Jenis</th>
+                      <th>Aktual</th>
+                      <th>Pengirim</th>
+                      <th>Selisih</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {trendRows.map(r => (
+                      <tr key={r.jenis} className={r.selisih < 0 ? 'row-critical' : ''}>
+                        <td className="text-xs font-medium">{r.jenis}</td>
+                        <td className="font-mono text-xs">{fmtKg(r.aktual)}</td>
+                        <td className="font-mono text-xs">{fmtKg(r.pengirim)}</td>
+                        <td className={`font-mono text-xs font-semibold ${r.selisih < 0 ? 'text-rose' : 'text-emerald'}`}>
+                          {r.selisih >= 0 ? '+' : ''}{fmtKg(r.selisih)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

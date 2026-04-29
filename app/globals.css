@@ -95,7 +95,7 @@ body {
   }
   thead th.sortable { @apply cursor-pointer select-none hover:text-prose transition-colors; }
   thead th.sorted   { @apply text-accent; }
-  tbody td { @apply px-4 py-3 border-b border-rim/50; }
+  tbody td { @apply px-4 py-2.5 border-b border-rim/50; }
   tbody tr:last-child td { @apply border-b-0; }
   tbody tr:hover td { @apply bg-elevated/50; }
   tbody tr.row-critical { border-left: 3px solid var(--color-rose); }
