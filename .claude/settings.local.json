@@ -2,7 +2,20 @@
   "permissions": {
     "allow": [
       "Bash(npm --version)",
-      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)"
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(npm install *)",
+      "Bash(dir \"C:\\\\Users\\\\El\\\\Documents\\\\scrap-data\" /b)",
+      "Bash(npx tsc *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git *)",
+      "Bash(node -e \"const types = require\\('./lib/types.ts'\\); const constants = require\\('./lib/constants.ts'\\); console.log\\('✓ Files can be imported'\\)\")",
+      "Bash(kill 302)",
+      "Bash(npm run *)",
+      "Bash(python3 \"C:\\\\Users\\\\El\\\\.claude\\\\plugins\\\\cache\\\\ui-ux-pro-max-skill\\\\ui-ux-pro-max\\\\2.5.0\\\\src\\\\ui-ux-pro-max\\\\scripts\\\\search.py\" \"dashboard data table forms accessibility\" --domain ux)",
+      "Bash(npm list *)",
+      "Read(//c/Users/El/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.5.0/.claude/skills/ui-ux-pro-max/**)",
+      "Bash(python scripts/search.py \"manufacturing operations monitoring dashboard formal clean enterprise\" --design-system -p \"Scrap Monitor PT TMMIN\" -f markdown)"
     ]
   }
 }

@@ -4,16 +4,32 @@
   --font-sans: var(--fui);
   --font-mono: var(--fmono);
 
-  --color-canvas: #0d1117;
-  --color-surface: #161b22;
-  --color-elevated: #1c2128;
-  --color-rim: #30363d;
-  --color-prose: #e2e8f0;
-  --color-fade: #8b949e;
-  --color-accent: #f59e0b;
-  --color-teal: #14b8a6;
-  --color-emerald: #22c55e;
-  --color-rose: #ef4444;
+  --color-canvas:   #F1F5F9;
+  --color-surface:  #FFFFFF;
+  --color-elevated: #F8FAFC;
+  --color-rim:      #E2E8F0;
+  --color-prose:    #1E293B;
+  --color-fade:     #64748B;
+  --color-accent:   #2563EB;
+  --color-warn:     #D97706;
+  --color-teal:     #0F766E;
+  --color-emerald:  #15803D;
+  --color-rose:     #DC2626;
+}
+
+/* Dark mode token overrides — applied when <html class="dark"> */
+html.dark {
+  --color-canvas:   #09090b;
+  --color-surface:  #111113;
+  --color-elevated: #18181b;
+  --color-rim:      #3f3f46;
+  --color-prose:    #E2E8F0;
+  --color-fade:     #a1a1aa;
+  --color-accent:   #3B82F6;
+  --color-warn:     #F59E0B;
+  --color-teal:     #2DD4BF;
+  --color-emerald:  #4ADE80;
+  --color-rose:     #F87171;
 }
 
 * { box-sizing: border-box; }
@@ -50,7 +66,7 @@ body {
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
   }
-  .btn-primary  { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-accent text-canvas hover:brightness-110 active:scale-95; }
+  .btn-primary  { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-accent text-white hover:brightness-110 active:scale-95; }
   .btn-secondary { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-elevated border border-rim text-prose hover:border-accent/60 active:scale-95; }
   .btn-danger   { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-rose/10 border border-rose/30 text-rose hover:bg-rose/20 active:scale-95; }
   .btn-ghost    { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-fade hover:text-prose hover:bg-elevated active:scale-95; }
@@ -62,7 +78,7 @@ body {
   .form-select {
     @apply w-full bg-elevated border border-rim rounded-lg px-3 py-2 text-sm text-prose placeholder:text-fade focus:outline-none focus:border-accent/70 focus:ring-1 focus:ring-accent/30 transition-colors cursor-pointer;
     padding-right: 2rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 10px center;
     appearance: none;
@@ -81,7 +97,7 @@ body {
     border-left: 3px solid var(--color-rim);
   }
   .kpi-card-accent { border-left-color: var(--color-teal); }
-  .kpi-card-warn   { border-left-color: var(--color-accent); }
+  .kpi-card-warn   { border-left-color: var(--color-warn); }
   .kpi-card-danger { border-left-color: var(--color-rose); }
   .kpi-label { @apply text-xs text-fade font-medium uppercase tracking-wide; }
   .kpi-value { @apply text-3xl font-bold font-mono; }
@@ -99,16 +115,16 @@ body {
   tbody tr:last-child td { @apply border-b-0; }
   tbody tr:hover td { @apply bg-elevated/50; }
   tbody tr.row-critical { border-left: 3px solid var(--color-rose); }
-  tbody tr.row-warn     { border-left: 3px solid var(--color-accent); }
+  tbody tr.row-warn     { border-left: 3px solid var(--color-warn); }
   tbody tr.row-overdue  { border-left: 3px solid #a855f7; }
   .table-empty { @apply py-12 text-center text-fade text-sm; }
 
   .badge         { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
   .badge-ok      { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-emerald/15 text-emerald; }
-  .badge-warn    { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-accent/15 text-accent; }
+  .badge-warn    { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-warn/15 text-warn; }
   .badge-danger  { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-rose/15 text-rose; }
   .badge-info    { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-teal/15 text-teal; }
-  .badge-pending { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-accent/15 text-accent; }
+  .badge-pending { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-warn/15 text-warn; }
   .badge-overdue { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-rose/15 text-rose; }
   .badge-complete { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-emerald/15 text-emerald; }
 
@@ -118,7 +134,7 @@ body {
 
   .alert         { @apply rounded-lg px-4 py-3 text-sm border; }
   .alert-error   { @apply bg-rose/10 border-rose/30 text-rose; }
-  .alert-warn    { @apply bg-accent/10 border-accent/30 text-accent; }
+  .alert-warn    { @apply bg-warn/10 border-warn/30 text-warn; }
   .alert-success { @apply bg-emerald/10 border-emerald/30 text-emerald; }
   .alert-info    { @apply bg-teal/10 border-teal/30 text-teal; }
 

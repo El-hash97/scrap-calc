@@ -4,7 +4,7 @@ export type JenisScrap = typeof JENIS_SCRAP[number];
 export const TEAMS = ['Red', 'White'] as const;
 export type Team = typeof TEAMS[number];
 
-export const SHIFTS = ['Pagi', 'Siang', 'Malam'] as const;
+export const SHIFTS = ['Day', 'Night'] as const;
 export type Shift = typeof SHIFTS[number];
 
 export const STATUS = {

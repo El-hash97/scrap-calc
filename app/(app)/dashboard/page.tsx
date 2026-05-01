@@ -2,15 +2,15 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
-import { BarChart } from '@/components/ui/Chart';
-import { StatusBadge, SelisihBadge } from '@/components/ui/Badge';
+import { BarChart, LineChart } from '@/components/ui/Chart';
+import { StatusBadge } from '@/components/ui/Badge';
 import { useSession } from '@/components/providers/SessionProvider';
 import { getEntries } from '@/lib/services/entries';
 import { getSurat } from '@/lib/services/surat';
 import { getSettings } from '@/lib/services/settings';
 import { checkOverdue } from '@/lib/utils/overdue';
 import { computeSelisih, fmtKg } from '@/lib/utils/comparison';
-import { formatDateTime, today, dateRangePreset, inRange } from '@/lib/utils/date';
+import { today, dateRangePreset, inRange } from '@/lib/utils/date';
 import { JENIS_SCRAP, STATUS } from '@/lib/constants';
 import type { Entry, Surat, Settings } from '@/lib/types';
 
@@ -115,6 +115,33 @@ function DashboardContent() {
     return { jenis: j, aktual, pengirim, selisih: aktual - pengirim };
   });
 
+  const S_TEAL = '#0d9488';
+  const S_ROSE = '#ef4444';
+
+  const dailySelisihData = JENIS_SCRAP.map(j => {
+    const je = daily.filter(e => e.jenisScrap === j && e.status === STATUS.COMPLETE && e.suratPengantarId);
+    const aktual = je.reduce((s, e) => s + e.beratKg, 0);
+    const pengirim = je.reduce((s, e) => {
+      const sr = suratList.find(su => su.id === e.suratPengantarId);
+      return s + (sr?.beratPengirim ?? 0);
+    }, 0);
+    return aktual - pengirim;
+  });
+
+  const dailySelisihDataset = [{
+    label: 'Selisih (kg)',
+    color: S_TEAL,
+    barColors: dailySelisihData.map(v => v >= 0 ? S_TEAL : S_ROSE),
+    data: dailySelisihData,
+  }];
+
+  const histSelisihDataset = [{
+    label: 'Selisih (kg)',
+    color: S_TEAL,
+    barColors: trendRows.map(r => r.selisih >= 0 ? S_TEAL : S_ROSE),
+    data: trendRows.map(r => r.selisih),
+  }];
+
   function rowClass(e: Entry) {
     if (e.status === STATUS.OVERDUE) return 'row-overdue';
     if (e.status !== STATUS.COMPLETE || !e.suratPengantarId) return '';
@@ -125,47 +152,50 @@ function DashboardContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col">
+      {/* Tab bar */}
       <div className="flex gap-2 border-b border-rim">
         <button className={`tab-btn ${tab === 'harian' ? 'active' : ''}`} onClick={() => setTab('harian')}>Harian</button>
         <button className={`tab-btn ${tab === 'historis' ? 'active' : ''}`} onClick={() => setTab('historis')}>Historis</button>
       </div>
 
       {tab === 'harian' && (
-        <div className="space-y-4">
-          {/* KPI row — always 4 across on md+ */}
+        <div className="flex flex-col gap-4 pt-3">
+          {/* KPI row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="kpi-card kpi-card-accent">
+            <div className="kpi-card kpi-card-accent p-3">
               <span className="kpi-label">Total Masuk</span>
-              <span className="kpi-value">{(dailyKg / 1000).toFixed(2)}<span className="kpi-unit">ton</span></span>
+              <span className="kpi-value text-2xl">{(dailyKg / 1000).toFixed(2)}<span className="kpi-unit">ton</span></span>
               <span className="kpi-sub">{fmtKg(dailyKg)}</span>
             </div>
-            <div className="kpi-card">
+            <div className="kpi-card p-3">
               <span className="kpi-label">Entri Hari Ini</span>
-              <span className="kpi-value">{daily.length}</span>
+              <span className="kpi-value text-2xl">{daily.length}</span>
             </div>
-            <div className={`kpi-card ${dailyPending > 0 ? 'kpi-card-warn' : ''}`}>
+            <div className={`kpi-card p-3 ${dailyPending > 0 ? 'kpi-card-warn' : ''}`}>
               <span className="kpi-label">Pending</span>
-              <span className="kpi-value">{dailyPending}</span>
+              <span className="kpi-value text-2xl">{dailyPending}</span>
             </div>
-            <div className={`kpi-card ${dailyCritical > 0 ? 'kpi-card-danger' : ''}`}>
+            <div className={`kpi-card p-3 ${dailyCritical > 0 ? 'kpi-card-danger' : ''}`}>
               <span className="kpi-label">Selisih Kritis</span>
-              <span className="kpi-value">{dailyCritical}</span>
+              <span className="kpi-value text-2xl">{dailyCritical}</span>
             </div>
           </div>
 
-          {/* Chart + Table side-by-side on desktop */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="card md:col-span-3">
-              <p className="section-title mb-3">Aktual vs Pengirim — Hari Ini</p>
-              <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={dailyDatasets} height={200} />
+          {/* Chart + Table — fills remaining height */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="card flex flex-col md:col-span-3">
+              <p className="section-title mb-2 shrink-0">Aktual vs Pengirim — Hari Ini</p>
+              <div className="h-72 relative">
+                <BarChart fill labels={JENIS_SCRAP as unknown as string[]} datasets={dailyDatasets} />
+              </div>
             </div>
 
-            <div className="card p-0 md:col-span-2 flex flex-col">
-              <div className="px-4 py-3 border-b border-rim shrink-0">
+            <div className="card p-0 flex flex-col md:col-span-2 overflow-hidden">
+              <div className="px-4 py-2 border-b border-rim shrink-0">
                 <p className="section-title">5 Entri Terakhir</p>
               </div>
-              <div className="table-wrap flex-1">
+              <div className="table-wrap max-h-72 overflow-y-auto">
                 <table>
                   <thead>
                     <tr>
@@ -198,12 +228,20 @@ function DashboardContent() {
               </div>
             </div>
           </div>
+
+          {/* Selisih chart — below existing grid, added without altering structure above */}
+          <div className="card p-3 shrink-0">
+            <p className="section-title mb-2">Selisih Aktual vs Pengirim — Hari Ini</p>
+            <div className="h-36 relative">
+              <LineChart fill labels={JENIS_SCRAP as unknown as string[]} datasets={dailySelisihDataset} />
+            </div>
+          </div>
         </div>
       )}
 
       {tab === 'historis' && (
-        <div className="space-y-4">
-          {/* Compact filter bar */}
+        <div className="flex flex-col gap-4 pt-3">
+          {/* Filter bar */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex gap-1">
               {(['7d', '14d', '30d'] as Preset[]).map(p => (
@@ -224,18 +262,20 @@ function DashboardContent() {
             <span className="text-xs text-fade ml-auto">{from} s/d {to}</span>
           </div>
 
-          {/* Chart + trend table side-by-side on desktop */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="card md:col-span-3">
-              <p className="section-title mb-3">Kumulatif per Jenis</p>
-              <BarChart labels={JENIS_SCRAP as unknown as string[]} datasets={histDatasets} height={200} />
+          {/* Chart + trend table — fills remaining height */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="card flex flex-col md:col-span-3">
+              <p className="section-title mb-2 shrink-0">Kumulatif per Jenis</p>
+              <div className="h-72 relative">
+                <BarChart fill labels={JENIS_SCRAP as unknown as string[]} datasets={histDatasets} />
+              </div>
             </div>
 
-            <div className="card p-0 md:col-span-2 flex flex-col">
-              <div className="px-4 py-3 border-b border-rim shrink-0">
+            <div className="card p-0 flex flex-col md:col-span-2 overflow-hidden">
+              <div className="px-4 py-2 border-b border-rim shrink-0">
                 <p className="section-title">Selisih Kumulatif</p>
               </div>
-              <div className="table-wrap flex-1">
+              <div className="table-wrap max-h-72 overflow-y-auto">
                 <table>
                   <thead>
                     <tr>
@@ -259,6 +299,14 @@ function DashboardContent() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          {/* Selisih chart — below existing grid, added without altering structure above */}
+          <div className="card p-3 shrink-0">
+            <p className="section-title mb-2">Selisih Kumulatif per Jenis</p>
+            <div className="h-36 relative">
+              <LineChart fill labels={JENIS_SCRAP as unknown as string[]} datasets={histSelisihDataset} />
             </div>
           </div>
         </div>

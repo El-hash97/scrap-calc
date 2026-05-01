@@ -12,9 +12,7 @@ export function nowTime(): string {
 
 export function detectShift(): Shift {
   const h = new Date().getHours();
-  if (h >= 6 && h <= 13) return 'Pagi';
-  if (h >= 14 && h <= 21) return 'Siang';
-  return 'Malam';
+  return h >= 6 && h < 18 ? 'Day' : 'Night';
 }
 
 export function formatDate(iso: string): string {

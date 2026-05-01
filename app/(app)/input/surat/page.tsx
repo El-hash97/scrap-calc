@@ -26,7 +26,6 @@ function InputSuratContent() {
   });
   const [selectedEntryId, setSelectedEntryId] = useState(preSelectedId);
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
-  const [nomorSurat, setNomorSurat] = useState('');
   const [tanggalSurat, setTanggalSurat] = useState(today());
   const [beratInput, setBeratInput] = useState('');
   const [satuan, setSatuan] = useState<'kg' | 'ton'>('kg');
@@ -52,7 +51,6 @@ function InputSuratContent() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!selectedEntryId) { showToast('Pilih entri aktual terlebih dahulu', 'error'); return; }
-    if (!nomorSurat.trim()) { showToast('Nomor surat harus diisi', 'error'); return; }
     if (!beratInput || isNaN(beratPengirimKg) || beratPengirimKg <= 0) {
       showToast('Berat pengirim harus diisi dan lebih dari 0', 'error');
       return;
@@ -62,7 +60,6 @@ function InputSuratContent() {
     setSubmitting(true);
     try {
       const surat = await addSurat({
-        nomorSurat: nomorSurat.trim(),
         tanggalSurat,
         jenisScrap: selectedEntry.jenisScrap,
         beratPengirim: beratPengirimKg,
@@ -73,7 +70,6 @@ function InputSuratContent() {
       await auditLog('CREATE_SURAT', session.userId, 'surat', surat.id, `linked to ${selectedEntryId}`);
       setResult({ surat, entry: selectedEntry });
       showToast('Surat pengantar berhasil disimpan', 'success');
-      setNomorSurat('');
       setBeratInput('');
       const updated = await getPendingEntries();
       setPending(updated);
@@ -93,7 +89,7 @@ function InputSuratContent() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <form onSubmit={handleSubmit} className="card space-y-4">
-        <p className="section-title">Form Input Surat Pengantar</p>
+        <p className="section-title">Form Input Berat Pengirim</p>
 
         <div>
           <label className="form-label">Entri Aktual (Pending) <span className="req">*</span></label>
@@ -127,17 +123,10 @@ function InputSuratContent() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="form-label">No. Surat Pengantar <span className="req">*</span></label>
-            <input type="text" className="form-input" placeholder="SP-2026-001"
-              value={nomorSurat} onChange={e => setNomorSurat(e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">Tanggal Surat <span className="req">*</span></label>
-            <input type="date" className="form-input" value={tanggalSurat}
-              onChange={e => setTanggalSurat(e.target.value)} />
-          </div>
+        <div>
+          <label className="form-label">Tanggal Surat <span className="req">*</span></label>
+          <input type="date" className="form-input" value={tanggalSurat}
+            onChange={e => setTanggalSurat(e.target.value)} />
         </div>
 
         <div>

@@ -16,7 +16,7 @@ export interface Entry {
 
 export interface Surat {
   id: string;
-  nomorSurat: string;
+  nomorSurat?: string;
   tanggalSurat: string;
   jenisScrap: string;
   beratPengirim: number;

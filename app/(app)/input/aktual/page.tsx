@@ -69,7 +69,7 @@ function InputAktualContent() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <form onSubmit={handleSubmit} className="card space-y-4">
-        <p className="section-title">Form Input Aktual</p>
+        <p className="section-title">Form Input Berat Aktual</p>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

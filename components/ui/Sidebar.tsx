@@ -3,22 +3,25 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, ClipboardList, FileText, History, Download } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, FileText, History, Download, Settings } from 'lucide-react';
 import { getEntries } from '@/lib/services/entries';
+import { useSession } from '@/components/providers/SessionProvider';
 import { STATUS } from '@/lib/constants';
 
 const NAV = [
   { href: '/dashboard',    label: 'Dashboard',            icon: LayoutDashboard },
-  { href: '/input/aktual', label: 'Input Aktual',          icon: ClipboardList },
-  { href: '/input/surat',  label: 'Input Surat Pengantar', icon: FileText },
+  { href: '/input/aktual', label: 'Input Berat Aktual',  icon: ClipboardList },
+  { href: '/input/surat',  label: 'Input Berat Pengirim', icon: FileText },
   { href: '/history',      label: 'Riwayat',               icon: History },
   { href: '/export',       label: 'Export Data',           icon: Download },
+  { href: '/settings',     label: 'Pengaturan',            icon: Settings, adminOnly: true },
 ];
 
 interface Props { open: boolean; onClose: () => void; }
 
 export function Sidebar({ open, onClose }: Props) {
   const pathname = usePathname();
+  const { session } = useSession();
   const [overdueCount, setOverdueCount] = useState(0);
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export function Sidebar({ open, onClose }: Props) {
         </div>
 
         <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
-          {NAV.map(n => {
+          {NAV.filter(n => !n.adminOnly || session?.role === 'admin').map(n => {
             const active = pathname === n.href ||
               (n.href !== '/dashboard' && pathname.startsWith(n.href));
             return (
